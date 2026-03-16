@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdrianScript</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    background:#050509;
+    color:white;
+    font-family:'Rajdhani';
+    overflow-x:hidden;
+}
+
+/* PARTICLES */
+#particles{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    z-index:-1;
+}
+
+/* HEADER */
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 40px;
+    background:rgba(0,0,0,0.5);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid cyan;
+}
+.logo{
+    font-family:'Orbitron';
+    font-size:30px;
+    color:cyan;
+    position:relative;
+    animation:glitch 3s infinite;
+}
+@keyframes glitch{
+    0%{text-shadow:0 0 10px cyan;}
+    50%{text-shadow:-2px 0 magenta,2px 0 cyan;}
+    100%{text-shadow:0 0 10px cyan;}
+}
+
+.visitorCount{
+    font-family:'Orbitron',sans-serif;
+    font-size:18px;
+    color:#00ffff;
+    padding:4px 8px;
+    border:1px solid #00ffff;
+    border-radius:6px;
+    animation:popIn 0.4s ease-out;
+}
+@keyframes popIn {
+    0% {transform: scale(0.8); opacity: 0;}
+    100% {transform: scale(1); opacity: 1;}
+}
+
+.adminBtn{
+    border:1px solid magenta;
+    background:none;
+    color:magenta;
+    padding:10px 20px;
+    cursor:pointer;
+}
+.adminBtn:hover{
+    background:magenta;
+    color:black;
+}
+
+/* CONTAINER */
+.container{
+    max-width:1200px;
+    margin:auto;
+    padding:40px 20px;
+}
+
+/* SEARCH */
+.search{
+    width:100%;
+    padding:15px;
+    font-size:18px;
+    background:#0f0f18;
+    border:1px solid cyan;
+    color:white;
+    margin-bottom:30px;
+}
+
+/* GRID */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:25px;
+}
+
+/* CARD */
+.card{
+    background:#0f0f18;
+    border:1px solid rgba(0,255,255,0.3);
+    padding:25px;
+    border-radius:12px;
+    transition:0.3s;
+}
+.card:hover{
+    transform:translateY(-8px);
+    border-color:cyan;
+    box-shadow:0 0 30px rgba(0,255,255,0.4);
+}
+.title{
+    font-size:22px;
+    font-family:'Orbitron';
+    color:cyan;
+}
+.openBtn{
+    margin-top:15px;
+    background:magenta;
+    border:none;
+    padding:10px 15px;
+    cursor:pointer;
+    color:white;
+}
+
+/* MODAL */
+.modal{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.85);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+.modalBox{
+    background:#0f0f18;
+    padding:30px;
+    border-radius:10px;
+    width:90%;
+    max-width:700px;
+    border:1px solid cyan;
+    animation:pop 0.3s;
+}
+@keyframes pop{
+    from{transform:scale(0.7);opacity:0;}
+    to{transform:scale(1);opacity:1;}
+}
+.modal pre{
+    background:black;
+    padding:15px;
+    overflow:auto;
+    max-height:300px;
+}
+.close{
+    cursor:pointer;
+    float:right;
+    font-size:22px;
+}
+.copyBtn{
+    margin-top:10px;
+    background:cyan;
+    border:none;
+    padding:10px 15px;
+    cursor:pointer;
+}
+
+/* ADMIN */
+.adminPanel{
+    display:none;
+    margin-top:50px;
+    background:#0f0f18;
+    padding:25px;
+    border:1px solid magenta;
+    border-radius:10px;
+}
+input,textarea{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    background:black;
+    border:1px solid cyan;
+    color:white;
+}
+.addBtn{
+    margin-top:10px;
+    padding:12px;
+    background:magenta;
+    border:none;
+    cursor:pointer;
+}
+.editBtn, .delBtn{
+    padding:6px 12px;
+    margin-left:5px;
+    border:none;
+    cursor:pointer;
+    color:white;
+    font-weight:bold;
+    border-radius:4px;
+}
+.editBtn{background:magenta;}
+.delBtn{background:red;}
+
+@media (max-width:768px){
+    .grid{grid-template-columns:1fr;}
+    header{flex-direction:column;align-items:flex-start;}
+    .visitorCount{margin-top:10px;}
+}
+</style>
+</head>
+
+<body>
+<canvas id="particles"></canvas>
+
+<header>
+    <div class="logo">AdrianScript</div>
+    <div id="visitorCount" class="visitorCount">Visitas: 0</div>
+    <button class="adminBtn" onclick="login()">Admin</button>
+</header>
+
+<div class="container">
+<input class="search" placeholder="Buscar script..." oninput="searchScript(this.value)">
+<div class="grid" id="scripts"></div>
+
+<div class="adminPanel" id="adminPanel">
+<h2>Panel Admin</h2>
+<input id="title" placeholder="Nombre del script">
+<textarea id="code" placeholder="Pega el script aquí"></textarea>
+<button class="addBtn" onclick="addScript()">Subir Script</button>
+<h3>Lista de Scripts</h3>
+<div class="scriptList" id="scriptList"></div>
+</div>
+</div>
+
+<div class="modal" id="modal">
+<div class="modalBox">
+<span class="close" onclick="closeModal()">✖</span>
+<h2 id="modalTitle"></h2>
+<pre id="modalCode"></pre>
+<button class="copyBtn" onclick="copyModal()">Copiar Script</button>
+</div>
+</div>
+
+<script>
+// PARTICLES
+let canvas=document.getElementById("particles");
+let ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+let particles=[];
+for(let i=0;i<80;i++){
+    particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2,d:Math.random()*1});
+}
+function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="cyan";
+    particles.forEach(p=>{
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+        p.y-=p.d;
+        if(p.y<0)p.y=canvas.height;
+    });
+    requestAnimationFrame(draw);
+}
+draw();
+
+// VISIT COUNTER
+let visits = localStorage.getItem("visitasAdrian") || 0;
+visits = Number(visits) + 1;
+localStorage.setItem("visitasAdrian", visits);
+document.getElementById("visitorCount").innerText = "Visitas: " + visits;
+
+// SCRIPTS
+let scripts=JSON.parse(localStorage.getItem("scripts"))||[];
+let admin=false;
+let current="";
+
+function render(list=scripts){
+    let container=document.getElementById("scripts");
+    container.innerHTML="";
+    list.forEach((s,i)=>{
+        let card=document.createElement("div");
+        card.className="card";
+        card.innerHTML=`<div class="title">${s.title}</div>
+        <button class="openBtn" onclick="openScript(${i})">Ver Script</button>`;
+        container.appendChild(card);
+    });
+}
+function openScript(i){
+    let s=scripts[i];
+    current=s.code;
+    document.getElementById("modalTitle").innerText=s.title;
+    document.getElementById("modalCode").innerText=s.code;
+    document.getElementById("modal").style.display="flex";
+}
+function closeModal(){document.getElementById("modal").style.display="none";}
+function copyModal(){navigator.clipboard.writeText(current);alert("Script copiado");}
+
+// ADMIN
+function login(){
+    let pass=prompt("Contraseña admin");
+    if(pass==="AdrianAdmin"){
+        admin=true;
+        document.getElementById("adminPanel").style.display="block";
+        render();
+        renderAdmin();
+    } else {alert("Contraseña incorrecta");}
+}
+
+function addScript(){
+    let title=document.getElementById("title").value;
+    let code=document.getElementById("code").value;
+    if(title && code){
+        scripts.push({title,code});
+        localStorage.setItem("scripts",JSON.stringify(scripts));
+        render();
+        renderAdmin();
+        document.getElementById("title").value="";
+        document.getElementById("code").value="";
+    } else {alert("Completa ambos campos");}
+}
+
+function renderAdmin(){
+    let list=document.getElementById("scriptList");
+    list.innerHTML="";
+    scripts.forEach((s,i)=>{
+        let div=document.createElement("div");
+        div.style.border="1px solid cyan";
+        div.style.padding="10px";
+        div.style.marginBottom="10px";
+        div.style.borderRadius="6px";
+        div.innerHTML=`<strong>${s.title}</strong>
+        <button class="editBtn" onclick="editScript(${i})">Editar</button>
+        <button class="delBtn" onclick="deleteScriptAdmin(${i})">Eliminar</button>`;
+        list.appendChild(div);
+    });
+}
+
+function editScript(i){
+    let s=scripts[i];
+    let newTitle=prompt("Nuevo nombre del script", s.title);
+    let newCode=prompt("Nuevo código", s.code);
+    if(newTitle!==null && newCode!==null){
+        scripts[i]={title:newTitle,code:newCode};
+        localStorage.setItem("scripts",JSON.stringify(scripts));
+        render();
+        renderAdmin();
+    }
+}
+
+function deleteScriptAdmin(i){
+    if(confirm("Eliminar este script?")){
+        scripts.splice(i,1);
+        localStorage.setItem("scripts",JSON.stringify(scripts));
+        render();
+        renderAdmin();
+    }
+}
+
+// SEARCH
+function searchScript(text){
+    let filtered=scripts.filter(s=>s.title.toLowerCase().includes(text.toLowerCase()));
+    render(filtered);
+}
+
+render();
+</script>
+</body>
+</html>
